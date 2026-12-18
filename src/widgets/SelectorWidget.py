@@ -1,7 +1,6 @@
 # vim: set expandtab shiftwidth=4 softtabstop=4:
 
 # General
-from functools import partial
 from superqt import QDoubleRangeSlider
 
 # Qt
@@ -151,20 +150,20 @@ class SelectorWidget(QWidget):
 
     def _connect(self):
         # Turned on or off
-        self.toggle_switch.stateChanged.connect(partial(self._toggled))
+        self.toggle_switch.stateChanged.connect(self._toggled)
 
         # Destroy requested
-        self.destroy_button.clicked.connect(partial(self._destroy))
+        self.destroy_button.clicked.connect(lambda *_: self._destroy())
 
         # Combo box
-        self.attribute_box.currentIndexChanged.connect(partial(self._set_idx))
+        self.attribute_box.currentIndexChanged.connect(self._set_idx)
 
         # Slider
-        self.slider.valueChanged.connect(partial(self._slider_changed))
+        self.slider.valueChanged.connect(self._slider_changed)
 
         # Edits
-        self.lower_edit.editingFinished.connect(partial(self._edit_changed))
-        self.upper_edit.editingFinished.connect(partial(self._edit_changed))
+        self.lower_edit.editingFinished.connect(self._edit_changed)
+        self.upper_edit.editingFinished.connect(self._edit_changed)
 
     @property
     def minimum(self):

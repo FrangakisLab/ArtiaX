@@ -6,7 +6,7 @@ will be displayed without the ChimeraX- prefix.
 -->
 
 <BundleInfo name="ChimeraX-ArtiaX"
-	    version="0.7.0" package="chimerax.artiax"
+	    version="0.8.0" package="chimerax.artiax"
   	    minSessionVersion="1" maxSessionVersion="1">
 
   <!-- Additional information about bundle source -->
@@ -47,6 +47,8 @@ will be displayed without the ChimeraX- prefix.
     <Dependency name="ChimeraX-UI" version=">=1.0"/>
     <Dependency name="superqt"/>
     <Dependency name="starfile"/>
+    <!-- starfile pulls pandas; pandas 3 needs numpy>=2, but ChimeraX <= 1.12 (Python 3.11) ships numpy 1.x -->
+    <Dependency name="pandas" version='&lt;3; python_version &lt; "3.14"'/>
     <Dependency name="geomdl"/>
     <Dependency name="pydantic"/>
   </Dependencies>

@@ -3,7 +3,6 @@
 # General
 import math
 from superqt import QDoubleSlider
-from functools import partial
 import numpy as np
 
 # Qt
@@ -159,8 +158,8 @@ class LabelEditRangeSlider(QWidget):
         self._slider.valueChanged.connect(self._slider_changed)
         self._slider.sliderReleased.connect(self._emit_editing_finished)
         # Range
-        self.lower_edit.returnPressed.connect(partial(self._range_changed))
-        self.upper_edit.returnPressed.connect(partial(self._range_changed))
+        self.lower_edit.returnPressed.connect(self._range_changed)
+        self.upper_edit.returnPressed.connect(self._range_changed)
 
     def _edit_changed(self):
         """Callback for changing edit text."""

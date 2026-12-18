@@ -4,13 +4,18 @@
 import json
 import numpy as np
 import pydantic
+from pydantic import BaseModel
 
+# Use the native API of the installed pydantic: the pydantic.v1 compatibility layer
+# does not work on Python 3.14 (ChimeraX 1.13).
 if pydantic.VERSION.startswith("1"):
-    from pydantic import BaseModel, validator
-elif pydantic.VERSION.startswith("2"):
-    from pydantic.v1 import BaseModel, validator
+
+    def model_dump(model):
+        return model.dict()
 else:
-    raise ImportError(f"Unsupported pydantic version {pydantic.VERSION}.")
+
+    def model_dump(model):
+        return model.model_dump()
 from typing import List, Literal, Optional, Union
 
 # Chimerax
@@ -127,7 +132,7 @@ def particles_to_points(
                     x=p["location_x"], y=p["location_y"], z=p["location_z"]
                 ),
                 xyz_rotation_matrix=np.transpose(p.rotation.matrix).tolist(),
-                instance_id=p["instsnce_id"],
+                instance_id=p["instance_id"],
             )
         )
     return points
@@ -189,7 +194,7 @@ class CDPParticleData(ParticleData):
 
         with open(file_name, "w") as f:
             for p in points:
-                f.write(f"{json.dumps(p.dict())}\n")
+                f.write(f"{json.dumps(model_dump(p))}\n")
 
 
 CDP_FORMAT = ArtiaXFormat(

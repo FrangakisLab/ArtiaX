@@ -1,12 +1,10 @@
 # vim: set expandtab shiftwidth=4 softtabstop=4:
 
 # General
-from functools import partial
 from pathlib import Path
 from sys import platform
 import os
 import numpy as np
-from PyQt6.QtWidgets import QButtonGroup
 
 # ChimeraX
 from chimerax.core.commands import run
@@ -619,16 +617,16 @@ class OptionsWindow(ToolInstance):
 
         # Center
         ow.contrast_center_widget.valueChanged.connect(ow._contrast_center_changed)
-        ow.contrast_center_widget.editingFinished.connect(partial(ow._contrast_center_changed, log=True))
+        ow.contrast_center_widget.editingFinished.connect(lambda v: ow._contrast_center_changed(v, log=True))
 
         # Width
         ow.contrast_width_widget.valueChanged.connect(ow._contrast_width_changed)
-        ow.contrast_width_widget.editingFinished.connect(partial(ow._contrast_width_changed, log=True))
+        ow.contrast_width_widget.editingFinished.connect(lambda v: ow._contrast_width_changed(v, log=True))
 
         # Slice
         ow.normal_vector_widget.valueChanged.connect(ow._normal_changed)
         ow.slice_widget.valueChanged.connect(ow._slice_changed)
-        ow.slice_widget.editingFinished.connect(partial(ow._slice_changed, log=True))
+        ow.slice_widget.editingFinished.connect(lambda v: ow._slice_changed(v, log=True))
 
         # Define the shortcuts
         from Qt.QtGui import QKeySequence
@@ -638,16 +636,16 @@ class OptionsWindow(ToolInstance):
         self.jump_10_forwards = QShortcut(QKeySequence(Qt.Key.Key_F8), ua)
         self.jump_1_backwards = QShortcut(QKeySequence(Qt.Key.Key_F3), ua)
         self.jump_10_backwards = QShortcut(QKeySequence(Qt.Key.Key_F7), ua)
-        self.jump_1_forwards.activated.connect(partial(ow._skip_planes, 1))
-        self.jump_10_forwards.activated.connect(partial(ow._skip_planes, 10))
-        self.jump_1_backwards.activated.connect(partial(ow._skip_planes, -1))
-        self.jump_10_backwards.activated.connect(partial(ow._skip_planes, -10))
+        self.jump_1_forwards.activated.connect(lambda *_: ow._skip_planes(1))
+        self.jump_10_forwards.activated.connect(lambda *_: ow._skip_planes(10))
+        self.jump_1_backwards.activated.connect(lambda *_: ow._skip_planes(-1))
+        self.jump_10_backwards.activated.connect(lambda *_: ow._skip_planes(-10))
 
         # Slices buttons
-        ow.group_slices_previous_10.clicked.connect(partial(ow._skip_planes, -10))
-        ow.group_slices_previous_1.clicked.connect(partial(ow._skip_planes, -1))
-        ow.group_slices_next_1.clicked.connect(partial(ow._skip_planes, 1))
-        ow.group_slices_next_10.clicked.connect(partial(ow._skip_planes, 10))
+        ow.group_slices_previous_10.clicked.connect(lambda *_: ow._skip_planes(-10))
+        ow.group_slices_previous_1.clicked.connect(lambda *_: ow._skip_planes(-1))
+        ow.group_slices_next_1.clicked.connect(lambda *_: ow._skip_planes(1))
+        ow.group_slices_next_10.clicked.connect(lambda *_: ow._skip_planes(10))
 
         # Processing
         ow.process_average_axis_widget.valueChanged.connect(ow._average_axis_changed)
@@ -663,9 +661,9 @@ class OptionsWindow(ToolInstance):
         ow.filter_tomo_button.clicked.connect(ow._create_filtered_tomogram)
 
         # Orthoplanes
-        ow.group_orthoplanes_buttonxy.clicked.connect(partial(ow._set_xy_orthoplanes))
-        ow.group_orthoplanes_buttonxz.clicked.connect(partial(ow._set_xz_orthoplanes))
-        ow.group_orthoplanes_buttonyz.clicked.connect(partial(ow._set_yz_orthoplanes))
+        ow.group_orthoplanes_buttonxy.clicked.connect(lambda *_: ow._set_xy_orthoplanes())
+        ow.group_orthoplanes_buttonxz.clicked.connect(lambda *_: ow._set_xz_orthoplanes())
+        ow.group_orthoplanes_buttonyz.clicked.connect(lambda *_: ow._set_yz_orthoplanes())
         #ow.group_orthoplanes_buttonxyz.clicked.connect(partial(ow.orthoplanes_buttonxyz_execute))
 
         # Fourier transform
@@ -688,7 +686,9 @@ class OptionsWindow(ToolInstance):
         ow.group_manipulation_delete_button.clicked.connect(ow._delete_selected)
         ow.group_manipulation_reset_selected_button.clicked.connect(ow._reset_selected)
         ow.group_manipulation_reset_all_button.clicked.connect(ow._reset_all)
-        ow.group_manipulation_button_delete_duplicates.clicked.connect(partial(ow._remove_duplicates, ow.input_distance))
+        ow.group_manipulation_button_delete_duplicates.clicked.connect(
+            lambda *_: ow._remove_duplicates(ow.input_distance)
+        )
 
         # Adding an object
         ow.browse_edit.returnPressed.connect(ow._enter_display_volume)
@@ -703,18 +703,20 @@ class OptionsWindow(ToolInstance):
         ow.color_selection.colorChanged.connect(ow._color_particles)
         ow.color_selection.colormapChanged.connect(ow._color_particles_byattribute)
 
-        ow.color_selection.colorChangeFinished.connect(partial(ow._color_particles, log=True))
-        ow.color_selection.colormapChangeFinished.connect(partial(ow._color_particles_byattribute, log=True))
+        ow.color_selection.colorChangeFinished.connect(lambda *args: ow._color_particles(*args, log=True))
+        ow.color_selection.colormapChangeFinished.connect(
+            lambda *args: ow._color_particles_byattribute(*args, log=True)
+        )
 
         # Connect sliders
         ow.radius_widget.valueChanged.connect(ow._radius_changed)
-        ow.radius_widget.editingFinished.connect(partial(ow._radius_changed, log=True))
+        ow.radius_widget.editingFinished.connect(lambda v: ow._radius_changed(v, log=True))
 
         ow.axes_size_widget.valueChanged.connect(ow._axes_size_changed)
-        ow.axes_size_widget.editingFinished.connect(partial(ow._axes_size_changed, log=True))
+        ow.axes_size_widget.editingFinished.connect(lambda v: ow._axes_size_changed(v, log=True))
 
         ow.surface_level_widget.valueChanged.connect(ow._surface_level_changed)
-        ow.surface_level_widget.editingFinished.connect(partial(ow._surface_level_changed, log=True))
+        ow.surface_level_widget.editingFinished.connect(lambda v: ow._surface_level_changed(v, log=True))
 
         # Connect reorientation
         ow.reorient_from_order_button.clicked.connect(ow._reorient_from_order)
@@ -724,7 +726,7 @@ class OptionsWindow(ToolInstance):
         ## Geometric Model Tab
         # Connect colors
         ow.geomodel_color_selection.colorChanged.connect(ow._color_geomodel)
-        ow.geomodel_color_selection.colorChangeFinished.connect(partial(ow._color_geomodel, log=True))
+        ow.geomodel_color_selection.colorChangeFinished.connect(lambda *args: ow._color_geomodel(*args, log=True))
 
         # Generate particles options
         ow.generate_in_surface_widget.buttonPressed.connect(ow._generate_in_surface)
