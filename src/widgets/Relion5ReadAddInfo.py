@@ -152,7 +152,7 @@ class CoordInputDialogRead(QDialog):
 
     def get_info_read(self):
         """Returns the X, Y, Z coordinates and pixsize if valid, or None if the user cancels the dialog."""
-        if self.exec_() == QDialog.Accepted:
+        if self.exec() == QDialog.Accepted:
             return self.submit_input()
         else:
             return None, None, None, None, None, None

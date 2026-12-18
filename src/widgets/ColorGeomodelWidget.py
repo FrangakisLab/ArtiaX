@@ -2,7 +2,6 @@
 
 # General
 import numpy as np
-from functools import partial
 
 # Qt
 from Qt.QtCore import Qt, Signal
@@ -114,12 +113,14 @@ class ColorGeomodelWidget(QWidget):
         # Buttons
         for col in range(self.col_cols):
             for row in range(self.col_rows):
-                self.buttons[col][row].clicked.connect(partial(self._col_clicked, self.green_armytage[col][row]))
+                self.buttons[col][row].clicked.connect(
+                    lambda *_, c=self.green_armytage[col][row]: self._col_clicked(c)
+                )
         self.pick_color_button.clicked.connect(self._pick_color)
 
         #Transparency
         self.transparency_slider.valueChanged.connect(self._transparency_changed)
-        self.transparency_slider.editingFinished.connect(partial(self._transparency_changed, released=True))
+        self.transparency_slider.editingFinished.connect(lambda v: self._transparency_changed(v, released=True))
 
 
     def _col_clicked(self, color):

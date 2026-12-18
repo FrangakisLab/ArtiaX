@@ -1,7 +1,6 @@
 # vim: set expandtab shiftwidth=4 softtabstop=4:
 
 # General
-from functools import partial
 
 # Qt
 from Qt.QtCore import Qt
@@ -10,6 +9,14 @@ from Qt.QtWidgets import QTableWidget, QAbstractItemView, QHeaderView, QButtonGr
 # This package
 from .CenteredCheckBox import CenteredCheckBox
 from .CenteredRadioButton import CenteredRadioButton
+
+
+def _bind_row(callback, idx):
+    """Return a slot calling ``callback(idx, state)``.
+
+    Used instead of functools.partial, whose argument passing differs between PyQt6 and PySide6.
+    """
+    return lambda state: callback(idx, state)
 
 
 class ManagerTableWidget(QTableWidget):
@@ -178,9 +185,8 @@ class ManagerTableWidget(QTableWidget):
                 options_box.setChecked(False)
 
             # Connect the Items to a function
-            show_box.stateChanged.connect(partial(self.show_cb, idx))
-            #options_box.toggled.connect(partial(self.options_cb, idx))
-            options_box.clicked.connect(partial(self.options_cb, idx))
+            show_box.stateChanged.connect(_bind_row(self.show_cb, idx))
+            options_box.clicked.connect(_bind_row(self.options_cb, idx))
 
             self.setItem(idx, 0, id_box)
             self.setItem(idx, 1, name_box)
